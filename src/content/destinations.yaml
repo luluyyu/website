@@ -1,0 +1,194 @@
+# Places shown under 02 / Play. One entry per city; the page groups them into
+# one row per `group`, e.g. "japan · tokyo, kyoto" with the years visited.
+#   group:  the country, or for the US the state (e.g. "colorado", "new york").
+#   city:   the city or place, shown after the group in muted text.
+#   visits: every visit, as a year (2026) or a year and month (2026-03). The
+#           month is only used for sorting and never shown.
+# Order on the page: rows by most recent year visited, then alphabetical by
+# group. Cities within a row: most recent visit first, then alphabetical.
+# The order in this file does not matter.
+# Each entry needs a unique id (a short slug, e.g. amsterdam). Later, photos
+# for a city can be grouped under this id.
+# Privacy: the page shows years only. Never add a day.
+
+# 2026
+- id: boulder
+  city: "boulder"
+  group: "colorado"
+  visits: [2026-09]
+- id: denver
+  city: "denver"
+  group: "colorado"
+  visits: [2026-09]
+- id: tokyo
+  city: "tokyo"
+  group: "japan"
+  visits: [2023-09, 2024-10, 2026-06, 2026-07]
+- id: busan
+  city: "busan"
+  group: "south korea"
+  visits: [2019-06, 2026-07]
+- id: osaka
+  city: "osaka"
+  group: "japan"
+  visits: [2023-09, 2026-06]
+- id: kyoto
+  city: "kyoto"
+  group: "japan"
+  visits: [2023-09, 2024-10, 2026-06]
+- id: nara
+  city: "nara"
+  group: "japan"
+  visits: [2023-09, 2026-06]
+- id: mt-fuji
+  city: "mt. fuji"
+  group: "japan"
+  visits: [2023-09, 2026-06]
+- id: indio
+  city: "indio"
+  group: "california"
+  visits: [2026-04]
+- id: manhattan
+  city: "manhattan"
+  group: "new york"
+  visits: [2023-05, 2024-02, 2026-02]
+- id: new-orleans
+  city: "new orleans"
+  group: "louisiana"
+  visits: [2026-02]
+- id: amsterdam
+  city: "amsterdam"
+  group: "netherlands"
+  visits: [2026-01]
+
+# 2025
+- id: berlin
+  city: "berlin"
+  group: "germany"
+  visits: [2025-12]
+- id: strasbourg
+  city: "strasbourg"
+  group: "france"
+  visits: [2025-12]
+- id: colmar
+  city: "colmar"
+  group: "france"
+  visits: [2025-12]
+- id: zermatt
+  city: "zermatt"
+  group: "switzerland"
+  visits: [2025-12]
+- id: marrakech
+  city: "marrakech"
+  group: "morocco"
+  visits: [2025-12]
+- id: oahu
+  city: "oahu"
+  group: "hawaii"
+  visits: [2023-08, 2025-08]
+- id: banff
+  city: "banff"
+  group: "canada"
+  visits: [2025-07]
+- id: calgary
+  city: "calgary"
+  group: "canada"
+  visits: [2025-07]
+- id: san-diego
+  city: "san diego"
+  group: "california"
+  visits: [2024-08, 2025-05]
+- id: seattle
+  city: "seattle"
+  group: "washington"
+  visits: [2024-07, 2025-03]
+
+# 2024
+- id: vancouver
+  city: "vancouver"
+  group: "canada"
+  visits: [2024-07]
+
+# 2023
+- id: mammoth
+  city: "mammoth"
+  group: "california"
+  visits: [2023-12]
+- id: taipei
+  city: "taipei"
+  group: "taiwan"
+  visits: [2023-11]
+- id: nice
+  city: "nice"
+  group: "france"
+  visits: [2023-05]
+- id: barcelona
+  city: "barcelona"
+  group: "spain"
+  visits: [2023-04]
+- id: naples
+  city: "naples"
+  group: "italy"
+  visits: [2023-04]
+- id: amalfi-coast
+  city: "amalfi coast"
+  group: "italy"
+  visits: [2023-04]
+- id: rome
+  city: "rome"
+  group: "italy"
+  visits: [2023-04]
+- id: venice
+  city: "venice"
+  group: "italy"
+  visits: [2023-04]
+- id: paris
+  city: "paris"
+  group: "france"
+  visits: [2023-01, 2023-03, 2025-12]
+- id: aix-en-provence
+  city: "aix-en-provence"
+  group: "france"
+  visits: [2023-03]
+- id: marseille
+  city: "marseille"
+  group: "france"
+  visits: [2023-03]
+- id: london
+  city: "london"
+  group: "united kingdom"
+  visits: [2023-03, 2025-12]
+- id: lisbon
+  city: "lisbon"
+  group: "portugal"
+  visits: [2023-02]
+- id: milan
+  city: "milan"
+  group: "italy"
+  visits: [2023-02, 2025-12]
+- id: zurich
+  city: "zurich"
+  group: "switzerland"
+  visits: [2023-02]
+- id: copenhagen
+  city: "copenhagen"
+  group: "denmark"
+  visits: [2023-02]
+- id: toulouse
+  city: "toulouse"
+  group: "france"
+  visits: [2023-02]
+- id: brussels
+  city: "brussels"
+  group: "belgium"
+  visits: [2023-01]
+- id: bordeaux
+  city: "bordeaux"
+  group: "france"
+  visits: [2023-01]
+
+# 2019
+- id: seoul
+  city: "seoul"
+  group: "south korea"
+  visits: [2019-06]

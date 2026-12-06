@@ -1,0 +1,80 @@
+---
+import "../styles/global.css";
+import { site } from "../site";
+
+interface Props {
+  pageTitle: string;
+}
+
+const { pageTitle } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <!-- Fonts: Newsreader (text) and IBM Plex Mono (labels, dates) from Google Fonts. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&family=IBM+Plex+Mono:wght@400&display=swap"
+    />
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header page-width">
+      <nav aria-label="Main">
+        <ul class="dot-separated-list mono">
+          <li><a href="/#work">work</a></li>
+          <li><a href="/#play">play</a></li>
+          <li><a href="/#contact">contact</a></li>
+          <li>
+            <a href={site.resumeUrl} target="_blank" rel="noopener">resume<span class="outbound-arrow" aria-hidden="true">↗</span></a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer page-width">
+      <p class="mono">{site.footerTagline}</p>
+      <a class="mono" href="#top">back to top</a>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-top: 6rem;
+    padding-top: 1.5rem;
+    padding-bottom: 2.5rem;
+    border-top: 1px solid var(--color-ink);
+    color: var(--color-ink-muted);
+  }
+
+  .site-footer p {
+    margin: 0;
+  }
+</style>

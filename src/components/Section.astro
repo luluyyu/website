@@ -1,0 +1,51 @@
+---
+// A numbered page section, labelled in the "01 / name" format.
+// The default slot goes in the right column next to the label. Put full rows
+// (`.label-row` elements, e.g. a role with its dates on the left) in the
+// "rows-below" slot; they line up with the label column.
+interface Props {
+  sectionId: string;
+  sectionNumber: string;
+  sectionName: string;
+}
+
+const { sectionId, sectionNumber, sectionName } = Astro.props;
+const headingId = `${sectionId}-heading`;
+---
+
+<section id={sectionId} class="section page-width" aria-labelledby={headingId}>
+  <div class="section-heading-row label-row">
+    <h2 id={headingId} class="section-label mono">
+      {sectionNumber} / {sectionName}
+    </h2>
+    <div class="section-content">
+      <slot />
+    </div>
+  </div>
+  <slot name="rows-below" />
+</section>
+
+<style>
+  .section {
+    margin-top: 5rem;
+    scroll-margin-top: 1.5rem;
+  }
+
+  .section-heading-row {
+    row-gap: 1rem;
+  }
+
+  .section-label {
+    margin: 0;
+    font-weight: normal;
+    color: var(--color-ink-muted);
+  }
+
+  .section-content > :global(:first-child) {
+    margin-top: 0;
+  }
+
+  .section-content > :global(:last-child) {
+    margin-bottom: 0;
+  }
+</style>

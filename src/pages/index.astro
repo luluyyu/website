@@ -1,0 +1,254 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/Hero.astro";
+import Section from "../components/Section.astro";
+import { site } from "../site";
+
+// Most recent end first; same end month falls back to id so the order is stable.
+// (Astro does not keep the YAML file's order, so the order must be explicit.)
+const rolesByMostRecentEnd = (await getCollection("roles")).sort(
+  (first, second) =>
+    second.data.end.localeCompare(first.data.end) || first.id.localeCompare(second.id),
+);
+
+const destinations = await getCollection("destinations");
+
+const seenCityNames = new Set<string>();
+for (const destination of destinations) {
+  const normalizedCityName = `${destination.data.city}, ${destination.data.group}`.trim().toLowerCase();
+  if (seenCityNames.has(normalizedCityName)) {
+    throw new Error(
+      `destinations.yaml lists "${destination.data.city}, ${destination.data.group}" more than once. Add the year to its existing entry instead.`,
+    );
+  }
+  seenCityNames.add(normalizedCityName);
+}
+
+type Visit = number | string; // 2026 or "2026-03"
+
+// "YYYY-MM" for comparing; a year-only visit sorts below any month that year.
+function visitSortKey(visit: Visit): string {
+  return typeof visit === "number" ? `${visit}-00` : visit;
+}
+
+function mostRecentVisitSortKey(visits: Visit[]): string {
+  return visits.map(visitSortKey).sort().at(-1)!;
+}
+
+function visitYear(visit: Visit): number {
+  return Number(String(visit).slice(0, 4));
+}
+
+// Only the years are ever shown, so months stay off the page.
+function visitedYearsForDisplay(visits: Visit[]): string {
+  const uniqueYears = new Set(visits.map(visitYear));
+  return [...uniqueYears].sort((first, second) => first - second).join(", ");
+}
+
+// One row per group (a country, or a US state), listing its cities.
+interface PlaceGroup {
+  group: string;
+  citiesForDisplay: string;
+  allVisits: Visit[];
+}
+
+const destinationsByGroup = new Map<string, typeof destinations>();
+for (const destination of destinations) {
+  const citiesInGroup = destinationsByGroup.get(destination.data.group) ?? [];
+  citiesInGroup.push(destination);
+  destinationsByGroup.set(destination.data.group, citiesInGroup);
+}
+
+const placeGroups: PlaceGroup[] = [...destinationsByGroup].map(([group, citiesInGroup]) => ({
+  group,
+  // Cities: most recent visit first, then alphabetical.
+  citiesForDisplay: citiesInGroup
+    .sort(
+      (first, second) =>
+        mostRecentVisitSortKey(second.data.visits).localeCompare(mostRecentVisitSortKey(first.data.visits)) ||
+        first.data.city.localeCompare(second.data.city),
+    )
+    .map((destination) => destination.data.city)
+    .join(", "),
+  allVisits: citiesInGroup.flatMap((destination) => destination.data.visits),
+}));
+
+function mostRecentVisitYear(visits: Visit[]): number {
+  return Math.max(...visits.map(visitYear));
+}
+
+// Rows: most recent year visited first; ties go alphabetically by group.
+// (Astro does not keep the YAML file's order, so the order must be explicit.)
+const placeGroupsByMostRecentYear = placeGroups.sort(
+  (first, second) =>
+    mostRecentVisitYear(second.allVisits) - mostRecentVisitYear(first.allVisits) ||
+    first.group.localeCompare(second.group),
+);
+
+// How many rows show before the "show more" button.
+const GROUPS_SHOWN_BEFORE_SHOW_MORE = 5;
+const hiddenGroupCount = Math.max(0, placeGroupsByMostRecentYear.length - GROUPS_SHOWN_BEFORE_SHOW_MORE);
+---
+
+<BaseLayout pageTitle={site.name}>
+  <Hero />
+
+  <Section sectionId="work" sectionNumber="01" sectionName="work">
+    <p>{site.aboutParagraph}</p>
+    <Fragment slot="rows-below">
+      <ul class="role-list">
+        {
+          rolesByMostRecentEnd.map((role) => (
+            <li class="label-row">
+              <span class="role-dates mono">{role.data.dates}</span>
+              <span>
+                {role.data.team} <span class="role-title">· {role.data.title}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="label-row">
+        <span aria-hidden="true"></span>
+        <ul class="dot-separated-list mono">
+          <li>
+            <a href={site.resumeUrl} target="_blank" rel="noopener">full resume<span class="outbound-arrow" aria-hidden="true">↗</span></a>
+          </li>
+          <li>
+            <a href={site.linkedinUrl} target="_blank" rel="noopener">linkedin<span class="outbound-arrow" aria-hidden="true">↗</span></a>
+          </li>
+        </ul>
+      </div>
+    </Fragment>
+  </Section>
+
+  <Section sectionId="play" sectionNumber="02" sectionName="play">
+    <p class="play-intro">i travel! here are some places i've been. photo gallery to come :)</p>
+    <ul class="destination-list" id="destination-list">
+      {
+        placeGroupsByMostRecentYear.map((placeGroup, groupIndex) => (
+          <li class="destination" data-beyond-show-more-limit={groupIndex >= GROUPS_SHOWN_BEFORE_SHOW_MORE}>
+            <span>
+              {placeGroup.group} <span class="destination-cities">· {placeGroup.citiesForDisplay}</span>
+            </span>
+            <span class="destination-years mono">{visitedYearsForDisplay(placeGroup.allVisits)}</span>
+          </li>
+        ))
+      }
+    </ul>
+    {
+      hiddenGroupCount > 0 && (
+        <button
+          type="button"
+          class="destination-show-more mono"
+          aria-controls="destination-list"
+          aria-expanded="false"
+          data-collapsed-label={`show ${hiddenGroupCount} more`}
+          data-expanded-label="show less"
+          hidden
+        >
+          show {hiddenGroupCount} more
+        </button>
+      )
+    }
+  </Section>
+
+  <Section sectionId="contact" sectionNumber="03" sectionName="contact">
+    <ul class="dot-separated-list">
+      <li><a href={`mailto:${site.email}`}>email</a></li>
+      <li><a href={site.linkedinUrl} target="_blank" rel="noopener">linkedin</a></li>
+    </ul>
+  </Section>
+</BaseLayout>
+
+<script>
+  // Without JavaScript every place stays visible and the button stays hidden.
+  const showMoreButton = document.querySelector<HTMLButtonElement>(".destination-show-more");
+  if (showMoreButton) {
+    const placesBeyondLimit = document.querySelectorAll<HTMLElement>(
+      '[data-beyond-show-more-limit="true"]',
+    );
+
+    function setDestinationListExpanded(isExpanded: boolean): void {
+      placesBeyondLimit.forEach((place) => (place.hidden = !isExpanded));
+      showMoreButton!.setAttribute("aria-expanded", String(isExpanded));
+      showMoreButton!.textContent = isExpanded
+        ? showMoreButton!.dataset.expandedLabel!
+        : showMoreButton!.dataset.collapsedLabel!;
+    }
+
+    setDestinationListExpanded(false);
+    showMoreButton.hidden = false;
+    showMoreButton.addEventListener("click", () =>
+      setDestinationListExpanded(showMoreButton.getAttribute("aria-expanded") !== "true"),
+    );
+  }
+</script>
+
+<style>
+  .role-list,
+  .destination-list {
+    padding: 0;
+    list-style: none;
+  }
+
+  .role-list {
+    margin: 1.25rem 0;
+  }
+
+  .role-list li + li {
+    margin-top: 0.75rem;
+  }
+
+  .role-dates,
+  .role-title,
+  .destination-cities,
+  .destination-years {
+    color: var(--color-ink-muted);
+  }
+
+  .play-intro {
+    margin: 0;
+  }
+
+  .destination-list {
+    margin: 1.25rem 0 1rem;
+  }
+
+  /* Same spacing as the work list, so the two sections read as one system. */
+  .destination {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .destination + .destination {
+    margin-top: 0.75rem;
+  }
+
+  .destination-years {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* `display: flex` above would otherwise override the hidden attribute. */
+  .destination[hidden] {
+    display: none;
+  }
+
+  .destination-show-more {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .destination-show-more:hover {
+    color: var(--color-accent);
+  }
+</style>

@@ -1,0 +1,120 @@
+:root {
+  /* Palette: max 3–4 colors total. */
+  --color-background: #f7f7f2;
+  --color-ink: #1d1d1b;
+  --color-ink-muted: #5c5c57;
+  /* TODO: owner picks the accent color. This is a placeholder. */
+  --color-accent: #b4532a;
+  /* Pixel trail color; its opacity is set in src/scripts/pixel-trail.ts. */
+  --color-pixel-trail: var(--color-ink);
+
+  /* Typefaces, loaded in src/layouts/BaseLayout.astro. */
+  --font-text: "Newsreader", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --page-max-width: 60rem;
+  --page-side-padding: 1.25rem;
+  /* Left column of every labelled row: section labels, role dates. */
+  --label-column-width: 12rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-ink);
+  font-family: var(--font-text);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--color-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.page-width {
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  padding: 0 var(--page-side-padding);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--page-side-padding);
+  top: -100%;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-ink);
+  color: var(--color-background);
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* A row with a mono label on the left and content on the right, the layout used
+   throughout the page. Stacks into one column on narrow screens. */
+.label-row {
+  display: grid;
+  gap: 0.25rem 2rem;
+  align-items: baseline;
+}
+
+@media (min-width: 48rem) {
+  .label-row {
+    grid-template-columns: var(--label-column-width) minmax(0, 38rem);
+  }
+}
+
+/* An inline list with " · " between items, e.g. the nav and contact links. */
+.dot-separated-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dot-separated-list li + li::before {
+  /* The empty string after the slash keeps screen readers from reading the dot. */
+  content: "·" / "";
+  margin-right: 0.5em;
+  color: var(--color-ink-muted);
+}
+
+/* An arrow marking links that leave the page, e.g. "resume ↗". */
+.outbound-arrow {
+  /* inline-block stops the link's underline from running under the arrow. */
+  display: inline-block;
+}

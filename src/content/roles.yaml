@@ -1,0 +1,48 @@
+# Roles shown under 01 / Work. Order on the page: most recent `end` first; roles
+# with the same end month are ordered by id. The order in this file does not matter.
+# Each entry needs a unique id (any short slug).
+# Each role shows as one line: dates, then `team · title`.
+# `dates` is the text shown on the page; `end` (YYYY-MM) is only used for sorting.
+# `summary` is optional and not shown on the page right now.
+- id: role-1
+  team: "aws bedrock gen ai"
+  title: "software engineer"
+  dates: "aug 2025 – apr 2026"
+  end: "2026-04"
+  summary: "built infrastructure to host service clusters enabling Anthropic web search and structured output on bedrock"
+- id: role-2
+  team: "aws bedrock data automation"
+  title: "software engineer"
+  dates: "feb 2025 – aug 2025"
+  end: "2026-04"
+  summary: "built guided s3 browsing and file preview for sagemaker unified studio's visual etl"
+- id: role-3
+  team: "amazon pay"
+  title: "software engineer"
+  dates: "feb 2024 – feb 2025"
+  end: "2025-02"
+  summary: "TODO: one line about this role"
+- id: role-4
+  team: "products engineering corporation"
+  title: "web administrator"
+  dates: "aug 2023 – jan 2024"
+  end: "2024-01"
+  summary: "rebuilt 400+ product database and product pages to improve ux and site seo. added ecommerce functionality with a customer portal."
+- id: role-5
+  team: "theCoderSchool"
+  title: "code coach"
+  dates: "oct 2020 – dec 2022"
+  end: "2022-12"
+  summary: "taught students programming fundamentals, problem solving, and algorithm design using personalized curriculums. topics involved java, python, scratch, and html/css."
+- id: role-6
+  team: "amazon pay"
+  title: "software engineering intern"
+  dates: "may 2022 – aug 2022"
+  end: "2022-08"
+  summary: "built internal tool to manage merchant access lists, feature flags, and weblab permissions"
+- id: role-7
+  team: "amazon device management"
+  title: "software engineering intern"
+  dates: "may 2021 – aug 2021"
+  end: "2021-08"
+  summary: "built over-the-air command executor for android devices to manage command state lifecycles"

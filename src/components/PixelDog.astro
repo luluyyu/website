@@ -1,0 +1,120 @@
+---
+// A small pixel-art dog that wags its tail on hover. Drawn from the grid
+// below, one character per pixel:
+//   "#" body (ink)   "+" ear (muted ink)   "." empty
+//   "b" tail at rest (upright)   "a" the other tail position while wagging
+// Edit the grid to change the drawing; every row must be the same length.
+const DOG_PIXEL_ROWS = [
+  "...####............",
+  "..######...........",
+  "..#.###++..........",
+  "######+++..........",
+  "######+++.......b.a",
+  "..####.++.......ba.",
+  "...##############..",
+  "..##############...",
+  "...#############...",
+  "....############...",
+  "....##.##..##.##...",
+  "....##.##..##.##...",
+];
+// Size of one dog pixel on screen.
+const DOG_PIXEL_SIZE_IN_PIXELS = 3;
+// One full wag (there and back), in milliseconds.
+const TAIL_WAG_DURATION_IN_MILLISECONDS = 300;
+
+const gridWidth = DOG_PIXEL_ROWS[0].length;
+const gridHeight = DOG_PIXEL_ROWS.length;
+for (const row of DOG_PIXEL_ROWS) {
+  if (row.length !== gridWidth) {
+    throw new Error(`PixelDog: every row must be ${gridWidth} characters long; "${row}" is ${row.length}.`);
+  }
+  if (/[^.#+ab]/.test(row)) {
+    throw new Error(`PixelDog: row "${row}" uses a character other than . # + a b.`);
+  }
+}
+
+function pixelsDrawnWith(character: string): { x: number; y: number }[] {
+  return DOG_PIXEL_ROWS.flatMap((row, rowIndex) =>
+    [...row].flatMap((cell, columnIndex) => (cell === character ? [{ x: columnIndex, y: rowIndex }] : [])),
+  );
+}
+
+const pixelGroups = [
+  { groupClass: "dog-body", pixels: pixelsDrawnWith("#") },
+  { groupClass: "dog-ear", pixels: pixelsDrawnWith("+") },
+  { groupClass: "dog-tail-at-rest", pixels: pixelsDrawnWith("b") },
+  { groupClass: "dog-tail-mid-wag", pixels: pixelsDrawnWith("a") },
+];
+---
+
+<svg
+  class="pixel-dog"
+  viewBox={`0 0 ${gridWidth} ${gridHeight}`}
+  width={gridWidth * DOG_PIXEL_SIZE_IN_PIXELS}
+  height={gridHeight * DOG_PIXEL_SIZE_IN_PIXELS}
+  shape-rendering="crispEdges"
+  style={`--tail-wag-duration: ${TAIL_WAG_DURATION_IN_MILLISECONDS}ms`}
+  aria-hidden="true"
+>
+  {
+    pixelGroups.map(({ groupClass, pixels }) => (
+      <g class={groupClass}>
+        {pixels.map((pixel) => (
+          <rect x={pixel.x} y={pixel.y} width="1" height="1" />
+        ))}
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .pixel-dog {
+    display: block;
+    fill: var(--color-ink);
+    /* How strongly the dog shows: 1 is full ink, lower is fainter. */
+    opacity: 0.8;
+  }
+
+  .dog-ear {
+    fill: var(--color-ink-muted);
+  }
+
+  .dog-tail-mid-wag {
+    visibility: hidden;
+  }
+
+  /* Wag: flip between the two tail positions while hovered. No wagging for
+     people who ask for reduced motion; the tail just stays at rest. */
+  @media (prefers-reduced-motion: no-preference) {
+    .pixel-dog:hover .dog-tail-at-rest {
+      animation: show-in-first-half var(--tail-wag-duration) infinite;
+    }
+
+    .pixel-dog:hover .dog-tail-mid-wag {
+      animation: show-in-second-half var(--tail-wag-duration) infinite;
+    }
+  }
+
+  @keyframes show-in-first-half {
+    0%,
+    49.99% {
+      visibility: visible;
+    }
+    50%,
+    100% {
+      visibility: hidden;
+    }
+  }
+
+  @keyframes show-in-second-half {
+    0%,
+    49.99% {
+      visibility: hidden;
+    }
+    50%,
+    100% {
+      visibility: visible;
+    }
+  }
+</style>
